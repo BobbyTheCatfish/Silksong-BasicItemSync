@@ -119,7 +119,21 @@ namespace BasicItemSync.Data
             { nameof(PlayerData.visitedUpperSlab),              new("", FlagType.Map) },
             { nameof(PlayerData.SeenBelltownCutscene),          new("", FlagType.Map) },
             { nameof(PlayerData.ShakraFinalQuestAppear),        new("", FlagType.Map) },
-
+            { nameof(PlayerData.MapperLeftBellhart),            new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftBoneForest),          new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftBonetown),            new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftCoralCaverns),        new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftCrawl),               new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftDocks),               new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftDustpens),            new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftGreymoor),            new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftHuntersNest),         new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftJudgeSteps),          new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftPeak),                new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftShadow),              new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftShellwood),           new("", FlagType.Map) },
+            { nameof(PlayerData.MapperLeftWilds),               new("", FlagType.Map) },
+            
             // Pins
             { nameof(PlayerData.hasPinBench),               new("Bench Pins", FlagType.Pin) },
             { nameof(PlayerData.hasPinCocoon),              new("Cocoon Pin", FlagType.Pin) },
