@@ -49,7 +49,7 @@ internal class ClientAddon : SSMP.Api.Client.ClientAddon
 
         api.UiManager.ChatBox.AddMessage("BasicItemSync is in beta. Please report any bugs to the link on the mod page.");
 
-        CurrencyRoutine = SyncPlugin.Instance.StartCoroutine(CurrencySender());
+        CurrencyRoutine = SyncPlugin.Instance.StartCoroutine(TimedSender());
     }
 
     void OnDisconnect()
@@ -67,11 +67,12 @@ internal class ClientAddon : SSMP.Api.Client.ClientAddon
         api.UiManager.ChatBox.AddMessage(message);
     }
 
-    static IEnumerator CurrencySender()
+    static IEnumerator TimedSender()
     {
         while (true)
         {
             NetworkSender.SendPendingCurrency();
+            NetworkSender.SendPendingJournals();
 
             yield return CurrencyTimer;
         }

@@ -35,6 +35,7 @@ internal enum FlagType
     Bench,
     Flea,
     Dialogue,
+    JournalEntry,
     DoNotSync
 }
 
@@ -57,4 +58,5 @@ internal enum Packets
     Settings,
     PersistentBool,
     PersistentInt,
+    Journal
 }

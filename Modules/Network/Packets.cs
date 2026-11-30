@@ -258,6 +258,40 @@ internal class SettingsUpdatePacket : Packet
 
 internal class SendQuestItemPacket : SendBoolItemPacket;
 
+
+internal class SendJournalPacket : SendFlagPacket
+{
+    public Dictionary<string, int> JournalEntries = [];
+
+    public override void WriteData(IPacket packet)
+    {
+        base.WriteData(packet);
+        packet.Write(JournalEntries.Count);
+        foreach (var (name, count) in JournalEntries)
+        {
+            packet.Write(name);
+            packet.Write(count);
+        }
+    }
+
+    public override void ReadData(IPacket packet)
+    {
+        base.ReadData(packet);
+        var length = packet.ReadInt();
+
+        JournalEntries = [];
+
+        for (var i = 0; i < length; i++)
+        {
+            var name = packet.ReadString();
+            var count = packet.ReadInt();
+
+            JournalEntries[name] = count;
+        }
+    }
+}
+
+
 internal static class PacketInstantiate
 {
     internal static IPacketData Instantiate(Packets packetID)
@@ -275,6 +309,7 @@ internal static class PacketInstantiate
             Packets.Collectable => new PacketDataCollection<SendIntItemPacket>(),
             Packets.PersistentBool => new PacketDataCollection<SendPersistentBoolsPacket>(),
             Packets.PersistentInt => new PacketDataCollection<SendPersistentIntsPacket>(),
+            Packets.Journal => new PacketDataCollection<SendJournalPacket>(),
             Packets.Settings => new SettingsUpdatePacket(),
             _ => new ErrorThrowingPacket(packetID, true)
         };

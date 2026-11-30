@@ -11,6 +11,8 @@ namespace BasicItemSync.Modules.Network.Client
         static int ShardsToSend = 0;
         static SendPersistentBoolsPacket PersistentBoolsToSend = new();
         static SendPersistentIntsPacket PersistentIntsToSend = new();
+        static SendJournalPacket JournalsToSend = new();
+
         static uint TicketCount = 0;
         public static void Initialize()
         {
@@ -87,6 +89,19 @@ namespace BasicItemSync.Modules.Network.Client
 
         }
 
+        public static void AddJournalEntry(string entryName)
+        {
+            if (!CanSync(FlagType.JournalEntry)) return;
+
+            var entries = 1;
+            if (JournalsToSend.JournalEntries.TryGetValue(entryName, out entries))
+            {
+                entries++;
+            }
+
+            JournalsToSend.JournalEntries[entryName] = entries;
+        }
+
         public static void SendPendingCurrency()
         {
             if (RosariesToSend == 0 && ShardsToSend == 0) return;
@@ -99,6 +114,15 @@ namespace BasicItemSync.Modules.Network.Client
 
             RosariesToSend = 0;
             ShardsToSend = 0;
+        }
+
+        public static void SendPendingJournals()
+        {
+            if (JournalsToSend.JournalEntries.Count > 0)
+            {
+                SendCollectionData(Packets.Journal, JournalsToSend);
+                JournalsToSend = new();
+            }
         }
 
         public static void SendPendingPersistents()

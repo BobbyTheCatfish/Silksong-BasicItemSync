@@ -26,7 +26,7 @@ internal class NetworkForwarder
         Receiver.RegisterPacketHandler<SendIntItemPacket>(Packets.Collectable, OnCollectable);
         Receiver.RegisterPacketHandler<SendPersistentBoolsPacket>(Packets.PersistentBool, OnPersistentBool);
         Receiver.RegisterPacketHandler<SendPersistentIntsPacket>(Packets.PersistentInt, OnPersistentInt);
-
+        Receiver.RegisterPacketHandler<SendJournalPacket>(Packets.Journal, OnJournal);
         Receiver.RegisterPacketHandler<SettingsUpdatePacket>(Packets.Settings, OnSettings);
     }
 
@@ -118,7 +118,7 @@ internal class NetworkForwarder
     static void OnBool(ushort id, SendBoolItemPacket packet) => OnFlag(id, packet, Packets.BoolPlayerData, true);
     static void OnInt(ushort id, SendIntItemPacket packet) => OnFlag(id, packet, Packets.IntPlayerData, true);
     static void OnFloat(ushort id, SendFloatItemPacket packet) => OnFlag(id, packet, Packets.FloatPlayerData, true);
-
+    static void OnJournal(ushort id, SendJournalPacket packet) => OnFlag(id, packet, Packets.Journal, true);
     static void OnQuest(ushort id, SendBoolItemPacket packet) => OnFlag(id, packet, Packets.Quest, false);
     static void OnTool(ushort id, SendBoolItemPacket packet) => OnFlag(id, packet, Packets.Tool, false);
     static void OnUpgrade(ushort id, SendFlagPacket packet) => OnFlag(id, packet, Packets.Upgrade, false);
@@ -194,11 +194,11 @@ internal class NetworkForwarder
         BroadcastMessage(player, message);
     }
 
-    static void OnFlag(ushort id, SendFlagPacket packet, Packets type, bool isPD)
+    static void OnFlag(ushort id, SendFlagPacket packet, Packets type, bool isPossiblySilent)
     {
         if (!ServerAddon.Settings.FlagAllowed(packet.FlagType)) return;
 
-        Announce(id, packet, isPD);
+        Announce(id, packet, isPossiblySilent);
         Broadcast(id, type, packet);
     }
 

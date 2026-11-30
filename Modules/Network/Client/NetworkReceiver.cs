@@ -27,6 +27,7 @@ internal class NetworkReceiver
         Receiver.RegisterPacketHandler<SendIntItemPacket>(Packets.Collectable, OnCollectable);
         Receiver.RegisterPacketHandler<SendPersistentBoolsPacket>(Packets.PersistentBool, OnPersistentBools);
         Receiver.RegisterPacketHandler<SendPersistentIntsPacket>(Packets.PersistentInt, OnPersistentInt);
+        Receiver.RegisterPacketHandler<SendJournalPacket>(Packets.Journal, OnJournal);
     }
 
     public static void OnDisconnect()
@@ -120,6 +121,27 @@ internal class NetworkReceiver
             if (packet.Shards != 0) CurrencyManager.AddShards(packet.Shards);
             
             ClientState.LastCurrency = 0;
+        });
+    }
+
+    static void OnJournal(SendJournalPacket packet)
+    {
+        SyncPlugin.AddNextFrameAction(() =>
+        {
+            var enemies = EnemyJournalManager.GetAllEnemies().ToDictionary(e => e.name, e => e);
+            foreach (var (name, count) in packet.JournalEntries)
+            {
+                if (enemies.TryGetValue(name, out var record))
+                {
+                    ClientState.LastItem = name;
+                    for (var i = 0; i < count; i++)
+                    {
+                        EnemyJournalManager.RecordKill(record, false);
+                    }
+                }
+            }
+
+            ClientState.LastItem = "";
         });
     }
 

@@ -17,6 +17,7 @@ namespace BasicItemSync.Modules.Network.Server
         public bool SyncPins = true;
         public bool SyncCurrency = true;
         public bool SyncSpendingCurrency = false;
+        public bool SyncJournalEntries = true;
         public bool SyncWishCompletion = true;
         public bool SyncWishProgress = true;
         public bool SyncBosses = true;
@@ -62,6 +63,7 @@ namespace BasicItemSync.Modules.Network.Server
                 FlagType.Needle => SyncUpgrades,
                 FlagType.Bench => SyncProgression,
                 FlagType.Shortcut => SyncShortcuts,
+                FlagType.JournalEntry => SyncJournalEntries,
                 FlagType.DoNotSync => false,
                 _ => false,
             };
