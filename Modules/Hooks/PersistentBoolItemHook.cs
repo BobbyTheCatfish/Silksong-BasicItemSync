@@ -520,11 +520,11 @@ internal static class LiftControlHook
 {
     [HarmonyPatch(nameof(LiftControl.Unlock))]
     [HarmonyPostfix]
-    static void Unlock(ManualLift __instance) => PersistentBoolItemHook.UpdateValue(__instance.unlockPersistent);
+    static void Unlock(LiftControl __instance) => PersistentBoolItemHook.UpdateValue(__instance.persistentUnlocked);
 
     [HarmonyPatch(nameof(LiftControl.SetUnlocked))]
     [HarmonyPostfix]
-    static void SetUnlocked(ManualLift __instance) => PersistentBoolItemHook.UpdateValue(__instance.unlockPersistent);
+    static void SetUnlocked(LiftControl __instance) => PersistentBoolItemHook.UpdateValue(__instance.persistentUnlocked);
 }
 
 
@@ -544,6 +544,7 @@ internal static class GateHook
     [HarmonyPostfix]
     static void OpenPost(PersistentBoolItem? __state)
     {
+        if (__state == null) return;
         PersistentBoolItemHook.UpdateValue(__state);
     }
 
