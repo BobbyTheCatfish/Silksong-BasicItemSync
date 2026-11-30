@@ -291,6 +291,34 @@ internal class SendJournalPacket : SendFlagPacket
     }
 }
 
+internal class SendSaveFilePacket : Packet
+{
+    public byte[] SaveFileBytes = [];
+    public override void WriteData(IPacket packet)
+    {
+        base.WriteData(packet);
+        packet.Write(SaveFileBytes.Length);
+        foreach (var b in SaveFileBytes)
+        {
+            packet.Write(b);
+        }
+    }
+
+    public override void ReadData(IPacket packet)
+    {
+        base.ReadData(packet);
+
+        var length = packet.ReadInt();
+        SaveFileBytes = new byte[length];
+
+        for (var i = 0; i < length; i++)
+        {
+            var b = packet.ReadByte();
+            SaveFileBytes[i] = b;
+        }
+    }
+}
+
 
 internal static class PacketInstantiate
 {
@@ -311,6 +339,7 @@ internal static class PacketInstantiate
             Packets.PersistentInt => new PacketDataCollection<SendPersistentIntsPacket>(),
             Packets.Journal => new PacketDataCollection<SendJournalPacket>(),
             Packets.Settings => new SettingsUpdatePacket(),
+            Packets.SaveFile => new SendSaveFilePacket(),
             _ => new ErrorThrowingPacket(packetID, true)
         };
     }

@@ -54,6 +54,11 @@ namespace BasicItemSync.Modules.Network.Client
 
         static void SendSingleData(Packets type, Packet packet)
         {
+            if (packet.IsReliable)
+            {
+                packet.Ticket = GetTicket();
+            }
+
             if (!ClientAddon.api.NetClient.IsConnected || Sender == null)
             {
                 Log.LogDebug("[CLI: Network Sender Single] Not connected");
@@ -224,6 +229,16 @@ namespace BasicItemSync.Modules.Network.Client
             PersistentBoolsToSend.Values[(scene, id)] = (value, flagType);
 
             if (PersistentBoolsToSend.Values.Count == 1 && PersistentIntsToSend.Values.Count == 0) SyncPlugin.AddNextFrameAction(SendPendingPersistents);
+        }
+
+        public static void SendSaveFile(byte[] saveFileBytes)
+        {
+            var packet = new SendSaveFilePacket
+            {
+                SaveFileBytes = saveFileBytes
+            };
+
+            SendSingleData(Packets.SaveFile, packet);
         }
 
         public static void SendSettings(Dictionary<string, bool> settings)

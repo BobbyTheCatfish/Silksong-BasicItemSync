@@ -28,6 +28,7 @@ internal class NetworkForwarder
         Receiver.RegisterPacketHandler<SendPersistentIntsPacket>(Packets.PersistentInt, OnPersistentInt);
         Receiver.RegisterPacketHandler<SendJournalPacket>(Packets.Journal, OnJournal);
         Receiver.RegisterPacketHandler<SettingsUpdatePacket>(Packets.Settings, OnSettings);
+        Receiver.RegisterPacketHandler<SendSaveFilePacket>(Packets.SaveFile, OnSaveFile);
     }
 
     public static void OnPlayerLeave(IServerPlayer player)
@@ -43,9 +44,9 @@ internal class NetworkForwarder
         return $"{senderId}-{ticket}";
     }
 
-    static void Broadcast(ushort senderId, Packets type, Packet packet)
+    static bool PrepareMessageForBroadcast(ushort senderId, Packet packet)
     {
-        if (Sender == null) return;
+        if (Sender == null) return false;
 
         if (packet.IsReliable)
         {
@@ -55,11 +56,58 @@ internal class NetworkForwarder
                 Tickets[senderId] = playerTickets;
             }
 
-            if (playerTickets.Contains(packet.Ticket)) return;
+            if (playerTickets.Contains(packet.Ticket)) return false;
             playerTickets.Add(packet.Ticket);
 
             packet.Ticket = ModifyTicket(packet.Ticket, senderId);
         }
+
+        return true;
+    }
+
+    static void BroadcastChunk(ushort senderId, Packets type, Packet packet)
+    {
+        if (!PrepareMessageForBroadcast(senderId, packet)) return;
+
+        var senderTeam = ServerAddon.api.ServerManager.GetPlayer(senderId)?.Team ?? SSMP.Game.Team.None;
+        Log.LogInfo($"[SERVER: BROADCAST] {packet}");
+        foreach (var player in ServerAddon.api.ServerManager.Players)
+        {
+            if (player.Id == senderId) continue;
+
+            if (ServerAddon.Settings.TeamOnly)
+            {
+                if (player.Team != senderTeam) continue;
+                if (ServerAddon.Settings.NoTeamIsNoSync && player.Team == SSMP.Game.Team.None) continue;
+            }
+
+            Sender.SendChunkData(type, packet, player.Id);
+        }
+    }
+
+    static void BroadcastSingle(ushort senderId, Packets type, Packet packet)
+    {
+        if (!PrepareMessageForBroadcast(senderId, packet)) return;
+
+        var senderTeam = ServerAddon.api.ServerManager.GetPlayer(senderId)?.Team ?? SSMP.Game.Team.None;
+        Log.LogInfo($"[SERVER: BROADCAST] {packet}");
+        foreach (var player in ServerAddon.api.ServerManager.Players)
+        {
+            if (player.Id == senderId) continue;
+
+            if (ServerAddon.Settings.TeamOnly)
+            {
+                if (player.Team != senderTeam) continue;
+                if (ServerAddon.Settings.NoTeamIsNoSync && player.Team == SSMP.Game.Team.None) continue;
+            }
+
+            Sender.SendSingleData(type, packet, player.Id);
+        }
+    }
+
+    static void BroadcastCollection(ushort senderId, Packets type, Packet packet)
+    {
+        if (!PrepareMessageForBroadcast(senderId, packet)) return;
 
         var senderTeam = ServerAddon.api.ServerManager.GetPlayer(senderId)?.Team ?? SSMP.Game.Team.None;
         Log.LogInfo($"[SERVER: BROADCAST] {packet}");
@@ -112,7 +160,7 @@ internal class NetworkForwarder
     static void OnCurrency(ushort id, SendCurrencyPacket packet)
     {
         if (!ServerAddon.Settings.FlagAllowed(FlagType.Currency)) return;
-        Broadcast(id, Packets.Currency, packet);
+        BroadcastCollection(id, Packets.Currency, packet);
     }
 
     static void OnBool(ushort id, SendBoolItemPacket packet) => OnFlag(id, packet, Packets.BoolPlayerData, true);
@@ -137,7 +185,7 @@ internal class NetworkForwarder
         }
 
         if (newPacket.Values.Count == 0) return;
-        Broadcast(id, Packets.PersistentBool, newPacket);
+        BroadcastCollection(id, Packets.PersistentBool, newPacket);
     }
     static void OnPersistentInt(ushort id, SendPersistentIntsPacket packet)
     {
@@ -153,7 +201,7 @@ internal class NetworkForwarder
         }
 
         if (newPacket.Values.Count == 0) return;
-        Broadcast(id, Packets.PersistentInt, newPacket);
+        BroadcastCollection(id, Packets.PersistentInt, newPacket);
     }
     static void Announce(ushort id, SendFlagPacket packet, bool isPossiblySilent)
     {
@@ -205,7 +253,7 @@ internal class NetworkForwarder
         if (!ServerAddon.Settings.FlagAllowed(packet.FlagType)) return;
 
         Announce(id, packet, isPossiblySilent);
-        Broadcast(id, type, packet);
+        BroadcastCollection(id, type, packet);
     }
 
     static void OnSettings(ushort id, SettingsUpdatePacket packet)
@@ -222,5 +270,10 @@ internal class NetworkForwarder
         ServerAddon.Settings.CopyFrom(packet.Settings);
         ServerAddon.Settings.SaveToFile();
         SendSettingsUpdate();
+    }
+
+    static void OnSaveFile(ushort id, SendSaveFilePacket packet)
+    {
+        BroadcastChunk(id, Packets.SaveFile, packet);
     }
 }

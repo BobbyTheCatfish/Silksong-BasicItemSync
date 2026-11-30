@@ -32,6 +32,7 @@ internal class ClientAddon : SSMP.Api.Client.ClientAddon
         NetworkReceiver.Initialize();
 
         api.CommandManager.RegisterCommand(new SettingUICommand(Settings));
+        api.CommandManager.RegisterCommand(new CopySaveFileCommand());
         api.ClientManager.ConnectEvent += OnConnect;
 
         api.ClientManager.DisconnectEvent += OnDisconnect;
@@ -45,7 +46,6 @@ internal class ClientAddon : SSMP.Api.Client.ClientAddon
     void OnConnect()
     {
         EventHooks.Initialize();
-        Settings.CopyFrom(new());
 
         api.UiManager.ChatBox.AddMessage("BasicItemSync is in beta. Please report any bugs to the link on the mod page.");
 

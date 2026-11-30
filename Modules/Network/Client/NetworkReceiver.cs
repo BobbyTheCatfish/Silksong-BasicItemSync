@@ -28,6 +28,7 @@ internal class NetworkReceiver
         Receiver.RegisterPacketHandler<SendPersistentBoolsPacket>(Packets.PersistentBool, OnPersistentBools);
         Receiver.RegisterPacketHandler<SendPersistentIntsPacket>(Packets.PersistentInt, OnPersistentInt);
         Receiver.RegisterPacketHandler<SendJournalPacket>(Packets.Journal, OnJournal);
+        Receiver.RegisterPacketHandler<SendSaveFilePacket>(Packets.SaveFile, OnSaveFile);
     }
 
     public static void OnDisconnect()
@@ -252,6 +253,13 @@ internal class NetworkReceiver
 
             PersistentHandler.SetPersistentIntData(scene, id, value, flagType);
         }
+    }
+
+    static void OnSaveFile(SendSaveFilePacket packet)
+    {
+        if (HasBeenHandled(packet)) return;
+
+        CopySaveFileCommand.DeserializeAndApply(packet.SaveFileBytes);
     }
 
     static void OnSettingsUpdate(SettingsUpdatePacket packet)
