@@ -62,7 +62,7 @@ internal class NetworkForwarder
         }
 
         var senderTeam = ServerAddon.api.ServerManager.GetPlayer(senderId)?.Team ?? SSMP.Game.Team.None;
-
+        Log.LogInfo($"[SERVER: BROADCAST] {packet}");
         foreach (var player in ServerAddon.api.ServerManager.Players)
         {
             if (player.Id == senderId) continue;
@@ -125,7 +125,10 @@ internal class NetworkForwarder
     static void OnCollectable(ushort id, SendIntItemPacket packet) => OnFlag(id, packet, Packets.Collectable, false);
     static void OnPersistentBool(ushort id, SendPersistentBoolsPacket packet)
     {
-        var newPacket = new SendPersistentBoolsPacket();
+        var newPacket = new SendPersistentBoolsPacket
+        {
+            Ticket = packet.Ticket
+        };
 
         foreach (var item in packet.Values)
         {
@@ -138,7 +141,10 @@ internal class NetworkForwarder
     }
     static void OnPersistentInt(ushort id, SendPersistentIntsPacket packet)
     {
-        var newPacket = new SendPersistentIntsPacket();
+        var newPacket = new SendPersistentIntsPacket
+        {
+            Ticket = packet.Ticket
+        };
 
         foreach (var item in packet.Values)
         {
