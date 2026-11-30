@@ -100,9 +100,9 @@ internal static class SetPlayerDataVariableHook
         {
             PlayerDataHook.IntUpdated(varName, iValue);
         }
-        else if (value is CaravanTroupeLocations eValue)
+        else if (value.GetType().IsEnum)
         {
-            PlayerDataHook.IntUpdated(varName, (int)eValue);
+            PlayerDataHook.IntUpdated(varName, (int)value);
         }
     }
 }

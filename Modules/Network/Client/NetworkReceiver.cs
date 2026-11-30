@@ -74,7 +74,9 @@ internal class NetworkReceiver
             ClientState.LastItem = packet.Key;
             if (!HandleSpecialData(packet))
             {
-                if (packet.Key == nameof(PlayerData.CaravanTroupeLocation)) PlayerData.instance.CaravanTroupeLocation = (GlobalEnums.CaravanTroupeLocations)packet.Number;
+                var field = typeof(PlayerData).GetField(packet.Key);
+                if (field != null && field.FieldType.IsEnum) field.SetValue(PlayerData.instance, Enum.ToObject(field.FieldType, packet.Number));
+                //if (packet.Key == nameof(PlayerData.CaravanTroupeLocation)) PlayerData.instance.CaravanTroupeLocation = (GlobalEnums.CaravanTroupeLocations)packet.Number;
                 else PlayerData.instance.SetInt(packet.Key, packet.Number);
             }
             ClientState.LastItem = "";
