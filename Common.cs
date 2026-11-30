@@ -58,5 +58,6 @@ internal enum Packets
     Settings,
     PersistentBool,
     PersistentInt,
-    Journal
+    Journal,
+    SaveFile
 }

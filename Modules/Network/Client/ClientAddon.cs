@@ -54,6 +54,7 @@ internal class ClientAddon : SSMP.Api.Client.ClientAddon
 
     void OnDisconnect()
     {
+        Settings.CopyFrom(new());
         EventHooks.Uninitialize();
         if (CurrencyRoutine != null)
         {
