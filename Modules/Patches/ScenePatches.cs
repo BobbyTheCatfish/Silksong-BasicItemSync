@@ -22,6 +22,7 @@ internal class ScenePatches
         if (!scene.IsValid()) return;
 
         if (scene.name == "Bone_05") OnBellBeast(scene);
+        else if (scene.name == "Abyss_09") OnAbyssClimb(scene);
     }
 
     /// <summary>
@@ -41,6 +42,26 @@ internal class ScenePatches
             if (!heart) return;
 
             heart.SetActive(true);
+        }
+    }
+
+    static void OnAbyssClimb(Scene scene)
+    {
+        var doPatch = ClientAddon.Settings.FlagAllowed(FlagType.QuestComplete);
+        if (!doPatch) return;
+
+        if (PlayerData.instance.HasWhiteFlower) return;
+        
+        var quest = QuestManager.GetQuest("Black Thread Pt4 Return");
+        if (quest && !quest.IsCompleted) return;
+
+        var blockParent = scene.GetRootGameObjects().FirstOrDefault(go => go.name == "Lava Rise Control");
+        if (!blockParent) return;
+
+        var blocker = blockParent.GetComponentInChildren<TestGameObjectActivator>();
+        if (blocker)
+        {
+            blocker.gameObject.SetActive(false);
         }
     }
 }
