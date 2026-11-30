@@ -144,7 +144,6 @@ internal class CollectableItemPickupHook
         var displayName = savedItem.GetPopupName();
 
         if (ClientState.WasItemReceived(key)) return false;
-        if (!savedItem.CanGetMore()) return false;
 
         if (!CollectableTypes.TryGetValue(key, out var flagType))
         {
@@ -177,12 +176,28 @@ internal class CollectableItemPickupHook
 internal class SavedItemGetHook
 {
     [HarmonyPatch(nameof(SavedItemGet.OnEnter))]
-    [HarmonyPostfix]
+    [HarmonyPrefix]
     public static void OnEnter(SavedItemGet __instance)
     {
         var item = __instance.Item.Value as SavedItem;
         if (!item) return;
 
+        if (item is CollectableItem c && c.IsAtMax()) return;
+        CollectableItemPickupHook.OnGetItem(item);
+    }
+}
+
+[HarmonyPatch(typeof(SavedItemGetV2))]
+internal class SavedItemGetv2Hook
+{
+    [HarmonyPatch(nameof(SavedItemGetV2.OnEnter))]
+    [HarmonyPrefix]
+    public static void OnEnter(SavedItemGetV2 __instance)
+    {
+        var item = __instance.Item.Value as SavedItem;
+        if (!item) return;
+
+        if (item is CollectableItem c && c.IsAtMax()) return;
         CollectableItemPickupHook.OnGetItem(item);
     }
 }
@@ -191,9 +206,11 @@ internal class SavedItemGetHook
 internal class CollectableItemCollectHook
 {
     [HarmonyPatch(nameof(CollectableItemCollect.DoAction))]
-    [HarmonyPostfix]
+    [HarmonyPrefix]
     public static void DoAction(CollectableItemCollect __instance, CollectableItem item)
     {
+        if (item.IsAtMax()) return;
+
         CollectableItemPickupHook.OnGetItem(item);
     }
 }
