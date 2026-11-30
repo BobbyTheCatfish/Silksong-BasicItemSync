@@ -12,8 +12,8 @@ namespace BasicItemSync.Modules;
 
 internal static class ObjectHelper
 {
-    static SystemLanguage LastLanguage = SystemLanguage.Unknown;
-    static Dictionary<string, Dictionary<string, string>> CurrentLanguage;
+    static ValidLanguage LastLanguage = ValidLanguage.Default;
+    static readonly Dictionary<string, Dictionary<string, string>> CurrentLanguage = [];
     public static PersistentItem<T>? FindPersistent<T>(string sceneName, string id) where T : IEquatable<T>
     {
         var scene = SceneManager.GetActiveScene();
@@ -31,8 +31,8 @@ internal static class ObjectHelper
 
     static void LoadLanguage()
     {
-        var lang = ModSettings.PreferredLanguage;
-        var langCode = Language.LanguageNameToCode(lang);
+        LastLanguage = ModSettings.PreferredLanguage;
+        var langCode = (LanguageCode)LastLanguage;
 
         foreach (var sheet in Language.Settings.sheetTitles)
         {
@@ -65,14 +65,21 @@ internal static class ObjectHelper
             var key = str.Key;
 
             var lang = ModSettings.PreferredLanguage;
-            if (lang == SystemLanguage.Unknown)
+            if (lang == ValidLanguage.Default)
             {
                 return Language.Get(key, sheet);
             }
 
-            if (LastLanguage != lang)
+            try
             {
-                LoadLanguage();
+                if (LastLanguage != lang)
+                {
+                    LoadLanguage();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.LogError(ex);
             }
 
             if (!CurrentLanguage.TryGetValue(sheet, out Dictionary<string, string>? value))
