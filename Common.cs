@@ -1,6 +1,4 @@
-﻿using BasicItemSync.Modules.Network.Server;
-
-namespace BasicItemSync;
+﻿namespace BasicItemSync;
 
 internal class Common
 {
@@ -36,6 +34,7 @@ internal enum FlagType
     Shortcut,
     Bench,
     Flea,
+    Dialogue,
     DoNotSync
 }
 
