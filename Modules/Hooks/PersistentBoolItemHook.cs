@@ -11,7 +11,7 @@ namespace BasicItemSync.Modules.Hooks;
 [HarmonyPatch(typeof(PersistentItem<bool>))]
 internal class PersistentBoolItemHook
 {
-    static readonly Dictionary<string, FlagType> PersistentTypes = new()
+    public static readonly Dictionary<string, FlagType> PersistentTypes = new()
     {
         { "moss vine cluster",              FlagType.Shortcut },
         { "abyss_collapse_wall_bot",        FlagType.Shortcut },
@@ -154,6 +154,7 @@ internal class PersistentBoolItemHook
         { "slab lock r",                    FlagType.Shortcut },
         { "breakable wall waterways",       FlagType.Shortcut },
         { "jail gate door - persistent",    FlagType.Shortcut },
+        { "jail_gate_breakable",            FlagType.Shortcut },
         { "breakable floor_basic song_01",  FlagType.Shortcut },
         { "breakable wall entrance secret", FlagType.Shortcut },
         { "breakable wall ruin lift",       FlagType.Shortcut },
@@ -188,6 +189,7 @@ internal class PersistentBoolItemHook
         { "junk hatch",                     FlagType.Shortcut },
         { "crest_shrine_break_tube",        FlagType.Shortcut },
         { "loom_room_jar2",                 FlagType.Shortcut },
+        { "weakness scene",                 FlagType.Shortcut },
 
         { "ant_item_string",                    FlagType.Collectable },
         { "tool_metal_deposit",                 FlagType.Collectable },
@@ -237,6 +239,8 @@ internal class PersistentBoolItemHook
 
         { "organ webbed bench",                 FlagType.Bench },
         { "fake bench collapser",               FlagType.Bench },
+
+        { "churchkeeper basement",              FlagType.Dialogue },
     };
 
     [HarmonyPatch(nameof(PersistentBoolItem.Start))]

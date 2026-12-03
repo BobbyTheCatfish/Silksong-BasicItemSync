@@ -42,7 +42,7 @@ internal class PersistentIntItemHook
 
         FlagType flagType = FlagType.DoNotSync;
 
-        var commonId = id.ToLower();
+        var commonId = Regex.Replace(id.ToLower(), " ?\\((\\d+|Clone)\\)$", "");
 
         foreach (var item in CurrencyItems)
         {
@@ -57,6 +57,7 @@ internal class PersistentIntItemHook
         {
             if (commonId.StartsWith("bellshrine")) flagType = FlagType.Bellshrine;
             else if (commonId.StartsWith("library sliding")) flagType = FlagType.Shortcut;
+            else if (PersistentBoolItemHook.PersistentTypes.TryGetValue(commonId, out var flag)) flagType = flag;
         }
 
         if (flagType == FlagType.DoNotSync)
