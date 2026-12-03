@@ -2,6 +2,7 @@
 using BasicItemSync.Modules.Mocks;
 using SSMP.Logging;
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -32,9 +33,9 @@ internal static class Log
         var logDir = Path.Combine(cwd, "Logs");
 
         if (!Directory.Exists(logDir)) Directory.CreateDirectory(logDir);
-        var now = DateTime.UtcNow.ToString("s");
+        var now = DateTime.UtcNow.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture);
 
-        return Path.Combine(logDir, $"itemlog-{now}-{fileSuffix}.txt");
+        return Path.Combine(logDir, $"{now}-{fileSuffix}.txt");
     }
 
     public static void SetLogger(ILogger log)
@@ -109,8 +110,14 @@ internal static class Log
 
         var strings = string.Join('\n', data.Select(d => $"{time}: {d}"));
         var file = server ? ServerItemLog : ClientItemLog;
-
-        File.AppendAllText(file, strings + "\n");
+        try
+        {
+            File.AppendAllText(file, strings + "\n");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     public static void LogMessage(params object[] data)
