@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using System;
 using System.Reflection;
 
 namespace BasicItemSync.Modules.Hooks;
@@ -15,6 +16,21 @@ internal static class GameManagerIntHook
     static void Prefix(string fieldName, int value)
     {
         PlayerDataHook.IntUpdated(fieldName, value);
+    }
+}
+
+[HarmonyPatch]
+internal static class GameManagerEnumHook
+{
+    static MethodInfo TargetMethod()
+    {
+        var method = typeof(GameManager).GetMethod(nameof(GameManager.SetPlayerDataVariable), BindingFlags.Public | BindingFlags.Instance);
+        return method.MakeGenericMethod(typeof(Enum));
+    }
+
+    static void Prefix(string fieldName, Enum value)
+    {
+        PlayerDataHook.IntUpdated(fieldName, (int)(object)value);
     }
 }
 

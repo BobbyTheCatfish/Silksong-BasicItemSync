@@ -319,12 +319,13 @@ internal class PersistentBoolItemHook
         //else if (__instance.TryGetComponent<BattleScene>(out var _)) flagType = FlagType.Arena;
         else if (PersistentTypes.TryGetValue(commonId, out var flag)) flagType = flag;
         else if (commonId.StartsWith("remask")) flagType = FlagType.Shortcut;
-        else if (commonId.StartsWith("black_thread_core")) flagType = FlagType.Boss;
+        else if (commonId.StartsWith("black_thread_core")) flagType = FlagType.BossComplete;
         else if (commonId.StartsWith("bell_toll")) flagType = FlagType.Bench;
-        else if (commonId.StartsWith("battle scene") || commonId.StartsWith("black thread battle scene") || commonId.StartsWith("boss scene")) flagType = FlagType.Arena;
+        else if (commonId.StartsWith("battle scene") || commonId.StartsWith("black thread battle scene") || commonId.StartsWith("boss scene")) flagType = FlagType.ArenaComplete;
         else
         {
             if (ModSettings.DebugPersistentData) Log.LogDebug($"[CLI: PBI.SSNC] persistent '{persistent.ItemData.ID}' value was not sent");
+            Log.LogItemDebug(false, $"{Packets.PersistentInt} :: {persistent.ItemData.SceneName}-{persistent.ItemData.ID} > NOT SENDING (unhandled)");
             return;
         }
 

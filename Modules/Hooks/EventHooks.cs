@@ -81,7 +81,7 @@ internal class EventHooks
 
         // If silk hearts are on but bosses are off, skip the silk heart once the boss is defeated
         var canHeart = ClientAddon.Settings.FlagAllowed(FlagType.SilkHeart);
-        var canBoss = ClientAddon.Settings.FlagAllowed(FlagType.Boss);
+        var canBoss = ClientAddon.Settings.FlagAllowed(FlagType.BossComplete);
 
         if (canHeart && !canBoss)
         {

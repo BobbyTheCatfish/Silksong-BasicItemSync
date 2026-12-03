@@ -117,7 +117,11 @@ internal class NetworkReceiver
 
             ClientState.LastItem = "";
 
-            if (packet.FlagType == FlagType.Boss || packet.FlagType == FlagType.Arena) BattleManager.DefeatBattleScene(packet.Key);
+            if (packet.FlagType == FlagType.BossComplete || packet.FlagType == FlagType.ArenaComplete)
+            {
+                Log.LogItemDebug(false, $"(ending boss fight {packet.Key})");
+                BattleManager.DefeatBattleScene(packet.Key);
+            }
         });
     }
 

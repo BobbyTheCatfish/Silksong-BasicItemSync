@@ -31,7 +31,7 @@ internal class ScenePatches
     static void OnBellBeast(Scene scene)
     {
         var canHeart = ClientAddon.Settings.FlagAllowed(FlagType.SilkHeart);
-        var canBoss = ClientAddon.Settings.FlagAllowed(FlagType.Boss);
+        var canBoss = ClientAddon.Settings.FlagAllowed(FlagType.BossComplete);
         
         if (!canHeart && canBoss)
         {

@@ -115,6 +115,10 @@ internal static class SetPlayerDataVariableHook
         {
             PlayerDataHook.IntUpdated(varName, (int)value);
         }
+        else if (value is Enum)
+        {
+            PlayerDataHook.IntUpdated(varName, (int)value);
+        }
     }
 }
 
@@ -219,7 +223,7 @@ internal static class CurrencyObjectBaseHook
 
 
 [HarmonyPatch]
-internal static class GameManagerHook
+internal static class GameManagerSetVarHook
 {
     static MethodInfo TargetMethod()
     {
@@ -230,6 +234,45 @@ internal static class GameManagerHook
     static void Prefix(string fieldName, bool value)
     {
         PlayerDataHook.BoolUpdated(fieldName, value);
+    }
+}
+
+[HarmonyPatch(typeof(GameManager))]
+internal static class GameManagerHook
+{
+    [HarmonyPatch(nameof(GameManager.TimePasses))]
+    [HarmonyPrefix]
+    static void TimePassesPre(ref PlayerData __state)
+    {
+        __state = Traverse.Create(PlayerData.instance).Method("MemberwiseClone").GetValue<PlayerData>();
+    }
+
+
+    [HarmonyPatch(nameof(GameManager.TimePasses))]
+    [HarmonyPostfix]
+    static void TimePassesPost(ref PlayerData __state)
+    {
+        foreach (var fieldName in ItemNames.BoolKeys.Keys)
+        {
+            var oldValue = __state.GetVariable<bool>(fieldName);
+            var newValue = PlayerData.instance.GetVariable<bool>(fieldName);
+
+            if (oldValue != newValue)
+            {
+                PlayerDataHook.BoolUpdated(fieldName, newValue);
+            }
+        }
+
+        foreach (var fieldName in ItemNames.IntKeys.Keys)
+        {
+            var oldValue = __state.GetVariable<int>(fieldName);
+            var newValue = PlayerData.instance.GetVariable<int>(fieldName);
+
+            if (oldValue != newValue)
+            {
+                PlayerDataHook.IntUpdated(fieldName, newValue);
+            }
+        }
     }
 }
 

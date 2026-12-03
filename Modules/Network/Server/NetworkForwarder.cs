@@ -215,8 +215,9 @@ internal class NetworkForwarder
     static void Announce(ushort id, SendFlagPacket packet, bool isPossiblySilent)
     {
         var type = packet.FlagType;
-        Log.LogDebug($"[SERVER: Network Forwarder Announce] Received {type}");
         if (isPossiblySilent && string.IsNullOrEmpty(packet.Name)) return;
+
+        Log.LogDebug($"[SERVER: Network Forwarder Announce] Received {type}");
 
         string template = type switch
         {
@@ -224,8 +225,10 @@ internal class NetworkForwarder
             FlagType.Map => "obtained $ Map",
             FlagType.Pin => "obtained $",
             FlagType.Bellshrine => "activated the $ Bellshrine",
-            FlagType.Boss => "defeated $",
-            FlagType.Arena => "defeated the $ arena",
+            FlagType.BossState => " ",
+            FlagType.BossComplete => "defeated $",
+            FlagType.EnemyState => " ",
+            FlagType.ArenaComplete => "defeated the $ arena",
             FlagType.Progression => "obtained the $",
             FlagType.Collectable => "collected a $",
             FlagType.Bellway => "unlocked the $ Bellway Station",
@@ -238,10 +241,8 @@ internal class NetworkForwarder
             FlagType.Needle => "upgraded their needle",
             FlagType.QuestStart => "started the $ wish",
             FlagType.QuestComplete => "finished the $ wish",
-            FlagType.QuestProgress => "",
             FlagType.Tool => "obtained $",
             FlagType.Crest => "obtained $ Crest",
-            FlagType.Currency => "",
             FlagType.Bench => "unlocked a bench",
             FlagType.Flea => "saved a flea from $",
             _ => "",
