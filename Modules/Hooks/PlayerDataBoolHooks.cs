@@ -29,7 +29,7 @@ internal static class PlayerDataHook
 
     public static void BoolUpdated(string boolName, bool value, PlayerDataBoolOperation.Operation operation = PlayerDataBoolOperation.Operation.Set)
     {
-        if (string.IsNullOrEmpty(boolName)) return;
+        if (string.IsNullOrEmpty(boolName) || !PlayerData.HasInstance) return;
         if (ClientState.WasItemReceived(boolName)) return;
 
         if (ModSettings.DebugPlayerData) Log.LogDebug($"[CLI: PD BOOL] {boolName}");
@@ -51,7 +51,7 @@ internal static class PlayerDataHook
     }
     public static void IntUpdated(string intName, int value, PlayerDataIntOperation.Operation operation = PlayerDataIntOperation.Operation.Set)
     {
-        if (string.IsNullOrEmpty(intName)) return;
+        if (string.IsNullOrEmpty(intName) || !PlayerData.HasInstance) return;
         if (ClientState.WasItemReceived(intName)) return;
 
         if (ModSettings.DebugPlayerData) Log.LogDebug($"[CLI: PD INT] {intName}");
