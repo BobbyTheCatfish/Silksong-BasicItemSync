@@ -48,7 +48,11 @@ internal class EventHooks
 
     static void SendUpgrade(FlagType upgradeType)
     {
-        if (CollectedRecently) return;
+        if (CollectedRecently)
+        {
+            Log.LogItemDebug(false, $"{upgradeType} > NOT SENDING (recently collected)");
+            return;
+        }
         if (ClientState.WasUpgradeReceived(upgradeType)) return;
         
         CollectedRecently = true;

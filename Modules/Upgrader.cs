@@ -209,6 +209,7 @@ namespace BasicItemSync.Modules
 
         public static bool NoOp()
         {
+            Log.LogItemDebug(false, $"(no-op)");
             return false;
         }
     }

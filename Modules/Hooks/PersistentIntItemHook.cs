@@ -61,6 +61,7 @@ internal class PersistentIntItemHook
 
         if (flagType == FlagType.DoNotSync)
         {
+            Log.LogItemDebug(false, $"{Packets.PersistentInt} :: {__instance.ItemData.SceneName}-{__instance.ItemData.ID} > NOT SENDING (unhandled)");
             if (ModSettings.DebugPersistentData) Log.LogDebug($"[CLI: PII.SSNC] persistent '{__instance.ItemData.ID}' value was not sent");
             return;
         }

@@ -42,7 +42,11 @@ internal static class QuestManagerHook
     {
         // Can't (shouldn't) sync courier quests
         if (ClientState.WasItemReceived(quest.name)) return;
-        if (quest.name.StartsWith("Courier")) return;
+        if (quest.name.StartsWith("Courier"))
+        {
+            Log.LogItemDebug(false, $"{FlagType.QuestStart} :: {quest.name} > NOT SENDING (courier)");
+            return;
+        }
 
         var displayName = Language.GetLocal(quest.displayName);
         NetworkSender.SendQuestState(quest.name, displayName, FlagType.QuestStart);
@@ -59,15 +63,19 @@ internal static class QuestManagerHook
             {
                 if (item.name == ItemNames.MaskShard) { }
                 else if (item.name == ItemNames.SpoolShard) { }
+                else if (item.name == ItemNames.MoneyReward) { }
+                else if (item.name == ItemNames.ShardsReward) { }
                 else if (item.name == ItemNames.ToolPouch) NetworkSender.SendUpgrade("", FlagType.Pouch);
                 else if (item.name == ItemNames.CraftingKit) NetworkSender.SendUpgrade("", FlagType.CraftingKit);
                 else if (item.name == ItemNames.NeedleUpgrade) NetworkSender.SendUpgrade("", FlagType.Needle);
-                else if (item.name == ItemNames.MoneyReward) { }
-                else if (item.name == ItemNames.ShardsReward) { }
                 else NetworkSender.SendCollectable(item.name, item.GetPopupName(), full.RewardCount, FlagType.Collectable);
             }
         }
 
+#if DEBUG
+        var soulSnare = QuestManager.GetQuest("Soul Snare Pre");
+        Log.LogInfo($"[CLI: QuestHook S&S] {soulSnare.requiredCompleteTotalGroups[0].IsFulfilled}");
+#endif
         var displayName = Language.GetLocal(quest.displayName);
         NetworkSender.SendQuestState(quest.name, displayName, FlagType.QuestComplete);
     }

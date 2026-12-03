@@ -3,6 +3,7 @@ using SSMP.Networking.Packet;
 using SSMP.Networking.Packet.Data;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace BasicItemSync.Modules.Network;
 
@@ -42,6 +43,11 @@ internal class SendFlagPacket : Packet
         Key = packet.ReadString();
         Name = packet.ReadString();
         FlagType = (FlagType)packet.ReadInt();
+    }
+
+    public override string ToString()
+    {
+        return $"{FlagType} :: {Name} ({Key})";
     }
 }
 
@@ -133,6 +139,10 @@ internal class SendPersistentBoolsPacket : Packet
             Values.Add((scene, id), (value, type));
         }
     }
+    public override string ToString()
+    {
+        return $"{Packets.PersistentBool} :: {string.Join(", ", Values)}";
+    }
 }
 
 internal class SendPersistentIntsPacket : Packet
@@ -170,6 +180,11 @@ internal class SendPersistentIntsPacket : Packet
 
             Values.Add((scene, id), (value, type));
         }
+    }
+
+    public override string ToString()
+    {
+        return $"{Packets.PersistentInt} :: {string.Join(", ", Values)}";
     }
 }
 
@@ -222,6 +237,11 @@ internal class SendCurrencyPacket : Packet
     {
         Rosaries = packet.ReadShort();
         Shards = packet.ReadShort();
+    }
+
+    public override string ToString()
+    {
+        return $"{Packets.Currency} :: {Rosaries}r + {Shards}s";
     }
 }
 
@@ -288,6 +308,11 @@ internal class SendJournalPacket : SendFlagPacket
 
             JournalEntries[name] = count;
         }
+    }
+
+    public override string ToString()
+    {
+        return $"{Packets.Journal} :: {string.Join(", ", JournalEntries.Select(j => $"{j.Key}: {j.Value}"))}";
     }
 }
 

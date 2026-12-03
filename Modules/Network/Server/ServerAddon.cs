@@ -19,6 +19,7 @@ internal class ServerAddon : SSMP.Api.Server.ServerAddon
     {
         Log.SetLogger(Logger);
         Log.LogInfo("Item Sync Server Addon enabled");
+        Log.LogItemDebug(false, "", "", "", "", "NEW SESSION", "", "");
 
         Instance = this;
         api = serverApi;

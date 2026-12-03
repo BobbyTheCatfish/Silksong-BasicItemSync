@@ -1,6 +1,10 @@
 ﻿using BasicItemSync.Modules;
 using BasicItemSync.Modules.Mocks;
 using SSMP.Logging;
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
 
 namespace BasicItemSync;
 
@@ -18,6 +22,21 @@ internal static class Log
 {
     static ILogger logger = new FakeLogger();
     static IModSettings settings = new MockModSettings();
+
+    readonly static string ClientItemLog = GetLogFilepath("client");
+    readonly static string ServerItemLog = GetLogFilepath("server");
+
+    static string GetLogFilepath(string fileSuffix)
+    {
+        var cwd = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        var logDir = Path.Combine(cwd, "Logs");
+
+        if (!Directory.Exists(logDir)) Directory.CreateDirectory(logDir);
+        var now = DateTime.UtcNow.ToString("s");
+
+        return Path.Combine(logDir, $"itemlog-{now}-{fileSuffix}.txt");
+    }
+
     public static void SetLogger(ILogger log)
     {
         logger = log;
@@ -83,6 +102,17 @@ internal static class Log
                 logger.Debug(obj.ToString());
         }
     }
+
+    public static void LogItemDebug(bool server, params object[] data)
+    {
+        var time = DateTime.UtcNow.ToShortTimeString();
+
+        var strings = string.Join('\n', data.Select(d => $"{time}: {d}"));
+        var file = server ? ServerItemLog : ClientItemLog;
+
+        File.AppendAllText(file, strings + "\n");
+    }
+
     public static void LogMessage(params object[] data)
     {
         foreach (object obj in data)

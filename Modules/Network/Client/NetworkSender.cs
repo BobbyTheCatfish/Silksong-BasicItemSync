@@ -49,6 +49,7 @@ namespace BasicItemSync.Modules.Network.Client
             }
 
             Log.LogDebug($"[CLI: Network Sender Collection] Sending {type}");
+            Log.LogItemDebug(false, $"{packet} > SERVER [C]");
             Sender.SendCollectionData(type, packet);
         }
 
@@ -71,6 +72,8 @@ namespace BasicItemSync.Modules.Network.Client
             }
 
             Log.LogDebug($"[CLI: Network Sender Single] Sending {type}");
+            Log.LogItemDebug(false, $"{packet} > SERVER [S]");
+
             Sender.SendSingleData(type, packet);
         }
 
@@ -213,20 +216,23 @@ namespace BasicItemSync.Modules.Network.Client
 
         public static void AddPersistentIntData(string id, string scene, int value, FlagType flagType)
         {
-            if (PersistentIntsToSend.Values.ContainsKey((scene, id))) return;
             if (!CanSync(flagType)) return;
 
-            PersistentIntsToSend.Values[(scene, id)] = (value, flagType);
+            var key = (scene, id);
+            //if (PersistentIntsToSend.Values.ContainsKey(key)) return;
+
+            PersistentIntsToSend.Values[key] = (value, flagType);
 
             if (PersistentIntsToSend.Values.Count == 1 && PersistentBoolsToSend.Values.Count == 0) SyncPlugin.AddNextFrameAction(SendPendingPersistents);
         }
 
         public static void AddPersistentBoolData(string id, string scene, bool value, FlagType flagType)
         {
-            if (PersistentBoolsToSend.Values.ContainsKey((scene, id))) return;
+            //if (PersistentBoolsToSend.Values.ContainsKey(key)) return;
             if (!CanSync(flagType)) return;
 
-            PersistentBoolsToSend.Values[(scene, id)] = (value, flagType);
+            var key = (scene, id);
+            PersistentBoolsToSend.Values[key] = (value, flagType);
 
             if (PersistentBoolsToSend.Values.Count == 1 && PersistentIntsToSend.Values.Count == 0) SyncPlugin.AddNextFrameAction(SendPendingPersistents);
         }

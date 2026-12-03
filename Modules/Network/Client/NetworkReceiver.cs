@@ -54,7 +54,11 @@ internal class NetworkReceiver
             Tickets.Add(playerId, playerTickets);
         }
 
-        if (playerTickets.Contains(ticket)) return true;
+        if (playerTickets.Contains(ticket))
+        {
+            Log.LogItemDebug(false, $"SERVER > {packet} > NOT SENDING (dupe ticket)");
+            return true;
+        }
 
         playerTickets.Add(ticket);
         return false;
@@ -72,14 +76,15 @@ internal class NetworkReceiver
     {
         SyncPlugin.AddNextFrameAction(() =>
         {
+            if (HandleSpecialData(packet)) return;
             ClientState.LastItem = packet.Key;
-            if (!HandleSpecialData(packet))
-            {
-                var field = typeof(PlayerData).GetField(packet.Key);
-                if (field != null && field.FieldType.IsEnum) field.SetValue(PlayerData.instance, Enum.ToObject(field.FieldType, packet.Number));
-                //if (packet.Key == nameof(PlayerData.CaravanTroupeLocation)) PlayerData.instance.CaravanTroupeLocation = (GlobalEnums.CaravanTroupeLocations)packet.Number;
-                else PlayerData.instance.SetInt(packet.Key, packet.Number);
-            }
+            
+            Log.LogItemDebug(false, $"SERVER > {packet}");
+            var field = typeof(PlayerData).GetField(packet.Key);
+            if (field != null && field.FieldType.IsEnum) field.SetValue(PlayerData.instance, Enum.ToObject(field.FieldType, packet.Number));
+            //if (packet.Key == nameof(PlayerData.CaravanTroupeLocation)) PlayerData.instance.CaravanTroupeLocation = (GlobalEnums.CaravanTroupeLocations)packet.Number;
+            else PlayerData.instance.SetInt(packet.Key, packet.Number);
+            
             ClientState.LastItem = "";
         });
     }
@@ -88,11 +93,13 @@ internal class NetworkReceiver
     {
         SyncPlugin.AddNextFrameAction(() =>
         {
+            if (HandleSpecialData(packet)) return;
+            
             ClientState.LastItem = packet.Key;
-            if (!HandleSpecialData(packet))
-            {
-                PlayerData.instance.SetFloat(packet.Key, packet.Number);
-            }
+            
+            Log.LogItemDebug(false, $"SERVER > {packet}");
+            PlayerData.instance.SetFloat(packet.Key, packet.Number);
+            
             ClientState.LastItem = "";
         });
     }
@@ -101,12 +108,13 @@ internal class NetworkReceiver
     {
         SyncPlugin.AddNextFrameAction(() =>
         {
+            if (HandleSpecialData(packet)) return;
+            
             ClientState.LastItem = packet.Key;
-            if (!HandleSpecialData(packet))
-            {
-                PlayerData.instance.SetBool(packet.Key, packet.State);
-                if (packet.FlagType == FlagType.Tool) ToolHelper.GiveSilkSkill(packet.Key);
-            }
+            Log.LogItemDebug(false, $"SERVER > {packet}");
+            PlayerData.instance.SetBool(packet.Key, packet.State);
+            if (packet.FlagType == FlagType.Tool) ToolHelper.GiveSilkSkill(packet.Key);
+
             ClientState.LastItem = "";
 
             if (packet.FlagType == FlagType.Boss || packet.FlagType == FlagType.Arena) BattleManager.DefeatBattleScene(packet.Key);
@@ -117,6 +125,7 @@ internal class NetworkReceiver
     {
         SyncPlugin.AddNextFrameAction(() =>
         {
+            Log.LogItemDebug(false, $"SERVER > {packet}");
             ClientState.LastCurrency = packet.Rosaries;
             if (packet.Rosaries != 0) CurrencyManager.AddGeo(packet.Rosaries);
 
@@ -131,16 +140,25 @@ internal class NetworkReceiver
     {
         SyncPlugin.AddNextFrameAction(() =>
         {
-            var enemies = EnemyJournalManager.GetAllEnemies().ToDictionary(e => e.name, e => e);
+            var enemies = EnemyJournalManager.Instance.recordList.dictionary;
+            Log.LogDebug($"[CLI: Journal] Received {packet.JournalEntries.Count} journal entries");
+            Log.LogItemDebug(false, $"SERVER > {packet}");
+
             foreach (var (name, count) in packet.JournalEntries)
             {
                 if (enemies.TryGetValue(name, out var record))
                 {
+                    Log.LogDebug($"[CLI: Journal] Found record for {name} ({count})");
                     ClientState.LastItem = name;
                     for (var i = 0; i < count; i++)
                     {
-                        EnemyJournalManager.RecordKill(record, false);
+                        EnemyJournalManager.RecordKillToJournalData(name, PlayerData.instance.EnemyJournalKillData, out _, out _);
+                        record.Increment();
                     }
+                }
+                else
+                {
+                    Log.LogWarning($"[CLI: Journal] No record for {name} ({count}");
                 }
             }
 
@@ -155,6 +173,7 @@ internal class NetworkReceiver
             ClientState.LastItem = packet.Key;
             if (!HandleSpecialData(packet))
             {
+                Log.LogItemDebug(false, $"SERVER > {packet}");
                 if (packet.FlagType == FlagType.QuestStart) QuestHandler.StartQuest(packet.Key);
                 else QuestHandler.EndQuest(packet.Key);
             }
@@ -170,6 +189,7 @@ internal class NetworkReceiver
 
             if (!HandleSpecialData(packet))
             {
+                Log.LogItemDebug(false, $"SERVER > {packet}");
                 ToolHelper.GiveTool(packet.Key, packet.State, packet.FlagType == FlagType.Crest);
             }
 
@@ -187,6 +207,7 @@ internal class NetworkReceiver
                 ClientState.LastItem = packet.Name;
                 if (!HandleSpecialData(packet))
                 {
+                    Log.LogItemDebug(false, $"SERVER > {packet}");
                     QuestHandler.EndQuestSilent(packet.Name);
                 }
                 ClientState.LastItem = "";
@@ -198,6 +219,7 @@ internal class NetworkReceiver
             ClientState.LastUpgrade = packet.FlagType;
             if (!HandleSpecialData(packet))
             {
+                Log.LogItemDebug(false, $"SERVER > {packet}");
                 _ = packet.FlagType switch
                 {
                     FlagType.Mask => Upgrader.UpgradeMask(packet.Key),
@@ -220,6 +242,7 @@ internal class NetworkReceiver
             ClientState.LastItem = packet.Key;
             if (!HandleSpecialData(packet))
             {
+                Log.LogItemDebug(false, $"SERVER > {packet}");
                 Upgrader.GiveCollectable(packet.Key, packet.Number, packet.FlagType == FlagType.QuestProgress);
             }
             ClientState.LastItem = "";
@@ -230,6 +253,7 @@ internal class NetworkReceiver
     {
         if (HasBeenHandled(packet)) return;
 
+        Log.LogItemDebug(false, $"SERVER > {packet}");
         foreach (var item in packet.Values)
         {
             var scene = item.Key.Item1;
@@ -243,6 +267,7 @@ internal class NetworkReceiver
     static void OnPersistentInt(SendPersistentIntsPacket packet)
     {
         if (HasBeenHandled(packet)) return;
+        Log.LogItemDebug(false, $"SERVER > {packet}");
 
         foreach (var item in packet.Values)
         {

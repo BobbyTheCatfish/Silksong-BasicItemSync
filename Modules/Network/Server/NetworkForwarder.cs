@@ -81,6 +81,7 @@ internal class NetworkForwarder
                 if (ServerAddon.Settings.NoTeamIsNoSync && player.Team == SSMP.Game.Team.None) continue;
             }
 
+            Log.LogItemDebug(true, $"{packet} > {player.Id}");
             Sender.SendChunkData(type, packet, player.Id);
         }
     }
@@ -101,6 +102,7 @@ internal class NetworkForwarder
                 if (ServerAddon.Settings.NoTeamIsNoSync && player.Team == SSMP.Game.Team.None) continue;
             }
 
+            Log.LogItemDebug(true, $"{packet} > {player.Id}");
             Sender.SendSingleData(type, packet, player.Id);
         }
     }
@@ -121,6 +123,7 @@ internal class NetworkForwarder
                 if (ServerAddon.Settings.NoTeamIsNoSync && player.Team == SSMP.Game.Team.None) continue;
             }
 
+            Log.LogItemDebug(true, $"{packet} > {player.Id}");
             Sender.SendCollectionData(type, packet, player.Id);
         }
     }
@@ -153,13 +156,15 @@ internal class NetworkForwarder
     public static void SendSettingsUpdate(ushort id)
     {
         var packet = new SettingsUpdatePacket { Settings = ServerAddon.Settings };
-
+        Log.LogDebug($"[SERVER: Network Sender Single] Sending settings to {id}");
         Sender.SendSingleData(Packets.Settings, packet, id);
     }
 
     static void OnCurrency(ushort id, SendCurrencyPacket packet)
     {
         if (!ServerAddon.Settings.FlagAllowed(FlagType.Currency)) return;
+
+        Log.LogItemDebug(true, $"{id} > {packet}");
         BroadcastCollection(id, Packets.Currency, packet);
     }
 
@@ -185,6 +190,8 @@ internal class NetworkForwarder
         }
 
         if (newPacket.Values.Count == 0) return;
+
+        Log.LogItemDebug(true, $"{id} > {packet}");
         BroadcastCollection(id, Packets.PersistentBool, newPacket);
     }
     static void OnPersistentInt(ushort id, SendPersistentIntsPacket packet)
@@ -201,6 +208,8 @@ internal class NetworkForwarder
         }
 
         if (newPacket.Values.Count == 0) return;
+
+        Log.LogItemDebug(true, $"{id} > {packet}");
         BroadcastCollection(id, Packets.PersistentInt, newPacket);
     }
     static void Announce(ushort id, SendFlagPacket packet, bool isPossiblySilent)
@@ -250,7 +259,13 @@ internal class NetworkForwarder
 
     static void OnFlag(ushort id, SendFlagPacket packet, Packets type, bool isPossiblySilent)
     {
-        if (!ServerAddon.Settings.FlagAllowed(packet.FlagType)) return;
+        if (!ServerAddon.Settings.FlagAllowed(packet.FlagType))
+        {
+            Log.LogItemDebug(true, $"{packet} > NOT SENDING (flag)");
+            return;
+        }
+
+        Log.LogItemDebug(true, $"{id} > {packet}");
 
         Announce(id, packet, isPossiblySilent);
         BroadcastCollection(id, type, packet);

@@ -1,6 +1,6 @@
 ﻿using BasicItemSync.Data;
 using BasicItemSync.Modules.Network.Client;
-using GlobalEnums;
+using GenericVariableExtension;
 using HarmonyLib;
 using HutongGames.PlayMaker.Actions;
 using System;
@@ -30,33 +30,44 @@ internal static class PlayerDataHook
     public static void BoolUpdated(string boolName, bool value, PlayerDataBoolOperation.Operation operation = PlayerDataBoolOperation.Operation.Set)
     {
         if (string.IsNullOrEmpty(boolName)) return;
+        if (ClientState.WasItemReceived(boolName)) return;
+
         if (ModSettings.DebugPlayerData) Log.LogDebug($"[CLI: PD BOOL] {boolName}");
+
+        var existing = PlayerData.instance.GetBool(boolName);
+        if (operation == PlayerDataBoolOperation.Operation.Set && value == existing)
+        {
+            Log.LogItemDebug(false, $"{Packets.BoolPlayerData} :: {boolName}={value} > NOT SENDING (same)");
+            return;
+        }
+
+        var boolValue = value;
+        if (operation == PlayerDataBoolOperation.Operation.Flip) boolValue = !existing;
 
         if (ItemNames.BoolKeys.TryGetValue(boolName, out var key))
         {
-            if (ClientState.WasItemReceived(boolName)) return;
-            var boolValue = value;
-
-            var existing = PlayerData.instance.GetBool(boolName);
-            if (operation == PlayerDataBoolOperation.Operation.Set && value == existing) return;
-            if (operation == PlayerDataBoolOperation.Operation.Flip) boolValue = !existing;
-
             NetworkSender.SendFlag(boolName, key.Type, key.Name, boolValue);
         }
     }
     public static void IntUpdated(string intName, int value, PlayerDataIntOperation.Operation operation = PlayerDataIntOperation.Operation.Set)
     {
         if (string.IsNullOrEmpty(intName)) return;
+        if (ClientState.WasItemReceived(intName)) return;
+
         if (ModSettings.DebugPlayerData) Log.LogDebug($"[CLI: PD INT] {intName}");
+
+        var existing = PlayerData.instance.GetInt(intName);
+        if (operation == PlayerDataIntOperation.Operation.Set && value == existing)
+        {
+            Log.LogItemDebug(false, $"{Packets.IntPlayerData} :: {intName}={value} > NOT SENDING (same)");
+            return;
+        }
 
         if (ItemNames.IntKeys.TryGetValue(intName, out var key))
         {
-            var existing = PlayerData.instance.GetInt(intName);
             var newValue = existing;
 
-            if (operation == PlayerDataIntOperation.Operation.Set && value == existing) return;
-
-            else if (operation == PlayerDataIntOperation.Operation.Add) newValue += value;
+            if (operation == PlayerDataIntOperation.Operation.Add) newValue += value;
             else if (operation == PlayerDataIntOperation.Operation.Subtract) newValue -= value;
             else if (operation == PlayerDataIntOperation.Operation.Multiply) newValue *= value;
             else newValue = value;

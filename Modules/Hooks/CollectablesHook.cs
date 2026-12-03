@@ -161,11 +161,16 @@ internal class CollectableItemPickupHook
             else
             {
                 Log.LogWarning($"Unknown item {key}");
+                Log.LogItemDebug(false, $"{Packets.Collectable} :: {key} > NOT SENDING (unknown item)");
                 return false;
             }
         }
 
-        if (flagType == FlagType.DoNotSync) return false;
+        if (flagType == FlagType.DoNotSync)
+        {
+            Log.LogItemDebug(false, $"{Packets.Collectable} :: {key} > NOT SENDING (unhandled)");
+            return false;
+        }
 
         NetworkSender.SendCollectable(key, displayName, 1, flagType);
         return true;
@@ -230,8 +235,13 @@ internal class CorpseItemsHook
             Log.LogDebug($"[CLI: DPI {item.Item.GetType().Name}] {item.Item}");
             if (item.Item is CollectableItem cI)
             {
-                if (cI.IsAtMax()) continue;
+                if (cI.IsAtMax())
+                {
+                    Log.LogItemDebug(false, $"{Packets.Collectable} :: {item.Item.name} > NOT SENDING (maxed out)");
+                    continue;
+                }
             }
+
             items.Add(item.Item.name);
         }
 

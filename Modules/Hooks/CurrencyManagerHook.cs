@@ -14,8 +14,16 @@ internal class CurrencyManagerHook
         if (amount < 1)
         {
             if (!ClientAddon.Settings.SyncSpendingCurrency) return;
-            if (PlayerData.instance.health == 0) return;
-            if (PlayerData.instance.atBench) return;
+            if (PlayerData.instance.health == 0)
+            {
+                Log.LogItemDebug(false, $"{Packets.Currency} > NOT SENDING (death)");
+                return;
+            }
+            if (PlayerData.instance.atBench)
+            {
+                Log.LogItemDebug(false, $"{Packets.Currency} > NOT SENDING (at bench)");
+                return;
+            }
         }
 
         if (!ClientState.WasCurrencyReceived(amount))

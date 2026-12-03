@@ -15,6 +15,10 @@ internal static class ToolItemHook
         {
             NetworkSender.SendTool(__instance.name, __instance.GetPopupName(), true, false);
         }
+        else if (!__instance.IsUnlocked)
+        {
+            Log.LogItemDebug(false, $"{FlagType.Tool} :: {__instance.name} > NOT SENDING (locked)");
+        }
     }
 
     [HarmonyPatch(nameof(ToolItem.Lock))]
@@ -24,6 +28,10 @@ internal static class ToolItemHook
         if (!__instance.IsUnlocked && !ClientState.WasItemReceived(__instance.name))
         {
             NetworkSender.SendTool(__instance.name, __instance.GetPopupName(), false, false);
+        }
+        else if (__instance.IsUnlocked)
+        {
+            Log.LogItemDebug(false, $"{FlagType.Tool} :: {__instance.name} > NOT SENDING (unlocked)");
         }
     }
 
@@ -50,7 +58,11 @@ internal static class ToolCrestHook
     {
         if (__instance.IsUnlocked && !ClientState.WasItemReceived(__instance.name))
         {
-            if (__instance.name == "Cursed" || __instance.name == "Cloakless") return;
+            if (__instance.name == "Cursed" || __instance.name == "Cloakless")
+            {
+                Log.LogItemDebug(false, $"{FlagType.Crest} :: {__instance.name} > NOT SENDING (bad crest)");
+                return;
+            }
 
             var name = Language.GetLocal(__instance.DisplayName);
             NetworkSender.SendTool(__instance.name, name, true, true);

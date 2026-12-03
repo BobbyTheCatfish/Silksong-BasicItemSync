@@ -39,8 +39,16 @@ internal static class ShopItemHook
         Log.LogInfo($"[CLI: ShopItemHook] Item: {item.name}");
 
         ClientState.LastItem = item.name;
-        if (item.name == ItemNames.MaskShard) return; //NetworkSender.SendUpgrade("", FlagType.Mask);
-        else if (item.name == ItemNames.SpoolShard) return; // NetworkSender.SendUpgrade("", FlagType.Spool);
+        if (item.name == ItemNames.MaskShard)
+        {
+            Log.LogItemDebug(false, $"{FlagType.Mask} :: {__instance.name} > NOT SENDING (shop)");
+            return; //NetworkSender.SendUpgrade("", FlagType.Mask);
+        }
+        else if (item.name == ItemNames.SpoolShard)
+        {
+            Log.LogItemDebug(false, $"{FlagType.Spool} :: {__instance.name} > NOT SENDING (shop)");
+            return; // NetworkSender.SendUpgrade("", FlagType.Spool);
+        }
         else if (item.name == ItemNames.ToolPouch) NetworkSender.SendUpgrade("", FlagType.Pouch);
         else if (item.name == ItemNames.CraftingKit) NetworkSender.SendUpgrade("", FlagType.CraftingKit);
         else if (item.name == ItemNames.NeedleUpgrade) NetworkSender.SendUpgrade("", FlagType.Needle);

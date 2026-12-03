@@ -25,6 +25,9 @@ internal class ClientAddon : SSMP.Api.Client.ClientAddon
     {
         Log.SetLogger(Logger);
         Log.LogInfo("Sync Client Addon enabled");
+
+        Log.LogItemDebug(false, "", "", "", "", "NEW SESSION", "", "");
+
         Settings = new();
         Instance = this;
         api = clientApi;
@@ -40,7 +43,6 @@ internal class ClientAddon : SSMP.Api.Client.ClientAddon
         api.ClientManager.DisconnectEvent += NetworkSender.OnDisconnect;
         
         api.ClientManager.PlayerDisconnectEvent += NetworkReceiver.OnPlayerLeave;
-
     }
 
     void OnConnect()

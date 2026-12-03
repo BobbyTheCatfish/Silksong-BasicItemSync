@@ -15,9 +15,25 @@ internal class QuestHandler
         var quest = QuestManager.GetQuest(name);
         if (!quest) return;
 
-        quest.SilentlyComplete();
-        quest.ConsumeTarget();
-        
+        var completion = quest.Completion;
+        if (!completion.IsCompleted)
+        {
+            completion.IsAccepted = true;
+            completion.SetCompleted();
+            quest.Completion = completion;
+        }
+
+        if (!quest.IsDonateType) quest.ConsumeTarget();
+
+        if (quest.QuestType)
+        {
+            quest.QuestType.OnQuestCompleted(quest);
+        }
+
+#if DEBUG
+        var soulSnare = QuestManager.GetQuest("Soul Snare Pre");
+        Log.LogInfo($"[CLI: QuestHook S&S] {soulSnare.requiredCompleteTotalGroups[0].IsFulfilled}");
+#endif
         UI.ShowPopup(new PopupItem(quest));
     }
     public static void EndQuestSilent(string name)
