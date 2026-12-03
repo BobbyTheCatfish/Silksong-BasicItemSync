@@ -77,6 +77,30 @@ namespace BasicItemSync.Modules.Network.Client
             Sender.SendSingleData(type, packet);
         }
 
+        static void SendChunkData(Packets type, Packet packet)
+        {
+            if (packet.IsReliable)
+            {
+                packet.Ticket = GetTicket();
+            }
+
+            if (!ClientAddon.api.NetClient.IsConnected || Sender == null)
+            {
+                Log.LogDebug("[CLI: Network Sender Single] Not connected");
+                return;
+            }
+
+            if (packet is SendFlagPacket flagPacket && !CanSync(flagPacket.FlagType))
+            {
+                return;
+            }
+
+            Log.LogDebug($"[CLI: Network Sender Single] Sending {type}");
+            Log.LogItemDebug(false, $"{packet} > SERVER [Ch]");
+
+            Sender.SendChunkData(type, packet);
+        }
+
         static bool CanSync(FlagType flagType)
         {
             if (!ClientAddon.Settings.FlagAllowed(flagType))
@@ -241,7 +265,7 @@ namespace BasicItemSync.Modules.Network.Client
                 SaveFileBytes = saveFileBytes
             };
 
-            SendSingleData(Packets.SaveFile, packet);
+            SendChunkData(Packets.SaveFile, packet);
         }
 
         public static void SendSettings(Dictionary<string, bool> settings)
