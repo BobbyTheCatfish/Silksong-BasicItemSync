@@ -101,11 +101,8 @@ namespace BasicItemSync.Modules.Network.Client
         {
             if (!CanSync(FlagType.JournalEntry)) return;
 
-            var entries = 1;
-            if (JournalsToSend.JournalEntries.TryGetValue(entryName, out entries))
-            {
-                entries++;
-            }
+            if (JournalsToSend.JournalEntries.TryGetValue(entryName, out var entries)) entries++;
+            else entries = 1;
 
             JournalsToSend.JournalEntries[entryName] = entries;
         }
